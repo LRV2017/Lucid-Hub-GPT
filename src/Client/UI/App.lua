@@ -261,6 +261,8 @@ function App:_connect()
 			self.Sidebar.Visible = self.Config:Get("ShowSidebar")
 			self.Content.Position = self.Sidebar.Visible and UDim2.new(0, 184, 0, 0) or UDim2.new(0, 0, 0, 0)
 			self.Content.Size = self.Sidebar.Visible and UDim2.new(1, -184, 1, 0) or UDim2.new(1, 0, 1, 0)
+		elseif key == "Notifications" then
+			self.ToastLayer.Visible = self.Config:Get("Notifications")
 		elseif key == "Theme" then
 			self:_renderPage(self.CurrentPage)
 		end
@@ -806,7 +808,7 @@ function App:_pageMusic(parent)
 	notice.Size = UDim2.new(1, -125, 0, 24)
 
 	local playback = self:_panel(parent, "PLAYER")
-	playback.Size = UDim2.new(1, 0, 0, 112)
+	playback.Size = UDim2.new(1, 0, 0, 148)
 	local state = self.Services.Music:GetState()
 	local trackText = self:_label(playback, state.Track and state.Track.Name or "Nothing queued", 13, Theme.Text, Enum.Font.GothamSemibold)
 	trackText.Position = UDim2.fromOffset(0, 28)
@@ -825,8 +827,25 @@ function App:_pageMusic(parent)
 	for index, item in ipairs(buttons) do
 		local button = self:_button(playback, item[1], item[2])
 		button.Position = UDim2.new((index - 1) / #buttons, 0, 0, 62)
-		button.Size = UDim2.new(1 / #buttons, -5, 0, 29)
+		button.Size = UDim2.new(1 / #buttons, -5, 0, 27)
 	end
+	local volumeText = self:_label(playback, "Volume: " .. tostring(math.floor(state.Volume * 100)) .. "%", 9, Theme.Muted)
+	volumeText.Position = UDim2.fromOffset(0, 101)
+	volumeText.Size = UDim2.new(1, -95, 0, 20)
+	local quieter = self:_button(playback, "−", function()
+		local volume = math.max(0, state.Volume - 0.1)
+		self.Services.Music:SetVolume(volume)
+		volumeText.Text = "Volume: " .. tostring(math.floor(volume * 100)) .. "%"
+	end)
+	quieter.Position = UDim2.new(1, -84, 0, 99)
+	quieter.Size = UDim2.fromOffset(36, 25)
+	local louder = self:_button(playback, "+", function()
+		local volume = math.min(1, state.Volume + 0.1)
+		self.Services.Music:SetVolume(volume)
+		volumeText.Text = "Volume: " .. tostring(math.floor(volume * 100)) .. "%"
+	end)
+	louder.Position = UDim2.new(1, -42, 0, 99)
+	louder.Size = UDim2.fromOffset(36, 25)
 
 	local queuePanel = self:_panel(parent, "QUEUE")
 	queuePanel.Size = UDim2.new(1, 0, 0, 166)
@@ -899,6 +918,22 @@ function App:_pageSettings(parent)
 	end)
 	larger.Position = UDim2.fromOffset(54, 58)
 	larger.Size = UDim2.fromOffset(46, 28)
+
+	local keyPanel = self:_panel(parent, "VISIBILITY KEYBIND")
+	keyPanel.Size = UDim2.new(1, 0, 0, 76)
+	local keyOptions = { "RightShift", "F6", "F7", "F8" }
+	local currentKey = self.Config:Get("ToggleKey")
+	local keyLabel = self:_label(keyPanel, "Toggle key: " .. currentKey, 11, Theme.Text)
+	keyLabel.Position = UDim2.fromOffset(0, 29)
+	keyLabel.Size = UDim2.new(1, -132, 0, 24)
+	local cycleKey = self:_button(keyPanel, "Change", function()
+		local index = table.find(keyOptions, self.Config:Get("ToggleKey")) or 1
+		local nextKey = keyOptions[index % #keyOptions + 1]
+		self.Config:Set("ToggleKey", nextKey)
+		keyLabel.Text = "Toggle key: " .. nextKey
+	end)
+	cycleKey.Position = UDim2.new(1, -92, 0, 27)
+	cycleKey.Size = UDim2.fromOffset(82, 28)
 
 	local toggles = self:_panel(parent, "PREFERENCES")
 	toggles.Size = UDim2.new(1, 0, 0, 143)
