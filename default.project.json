@@ -2,6 +2,12 @@
   "name": "LucidHub",
   "tree": {
     "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "LucidHubShared": {
+        "$path": "src/Shared"
+      }
+    },
     "StarterPlayer": {
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
