@@ -15,7 +15,7 @@ Status meanings:
 | Ctrl+K search focus | Complete | Local keyboard shortcut |
 | Minimize and close controls | Complete | Close hides; keybind reopens |
 | Seven accent themes | Partial | Palette and live refresh; full component restyling needs visual QA |
-| UI scaling | Partial | Window scaling control; detailed child-scale QA pending |
+| UI scaling | Partial | UIScale-based proportional layout; visual QA at target resolutions pending |
 | Notifications | Complete | Bounded local queue and toast UI |
 | Camera FOV preference | Complete | Local camera only; no saved profile |
 | Center reticle | Complete | Local UI cosmetic |
@@ -25,7 +25,9 @@ Status meanings:
 | Purchase test lab | Complete | Local simulated BindableEvent only |
 | Developer catalog | Partial | Searchable manifest display; no remote enumeration |
 | Audio player | Partial | Queue and controls; permissions and playback require Studio verification |
-| Experience registry | Partial | Verified-entry framework; empty until maintained by the project owner |
+| Experience registry | Partial | Searchable UI and verified-entry framework; empty until maintained by the project owner |
+| Top 100 live popularity ranking | Unavailable | No current ranking was retrieved for this build; no unverified popularity order is claimed |
+| Per-game automation / cheat modules | Unavailable | Not included; no third-party gameplay manipulation |
 | Persistent profiles / filesystem | Unavailable | JSON helpers only; no executor filesystem or automatic persistence |
 | Executor capability detection | Unavailable | No executor runtime support |
 | Live-game cheats / exploit movement | Unavailable | Excluded from this developer toolkit |
