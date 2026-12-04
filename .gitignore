@@ -1,0 +1,10 @@
+# Roblox Studio build outputs
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+LucidHub.rbxlx
+
+# Tooling and local artifacts
+.rojo/
+node_modules/
+*.log
