@@ -843,6 +843,7 @@ function App:_pageMusic(parent)
 	local louder = self:_button(playback, "+", function()
 		local volume = math.min(1, state.Volume + 0.1)
 		self.Services.Music:SetVolume(volume)
+		state.Volume = volume
 		volumeText.Text = "Volume: " .. tostring(math.floor(volume * 100)) .. "%"
 	end)
 	louder.Position = UDim2.new(1, -42, 0, 99)
