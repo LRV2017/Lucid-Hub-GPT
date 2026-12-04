@@ -22,7 +22,7 @@ The smoke test checks configuration validation, Janitor cleanup, local purchase 
 
 - Confirm the Lucid window appears once.
 - Drag the title bar and verify the window follows the pointer.
-- Verify Home, Visuals, Session, Explorer, Remote Monitor, Purchase Lab, Catalog, Music, Feature Status, and Settings navigate.
+- Verify Home, Visuals, Session, Explorer, Remote Monitor, Purchase Lab, Catalog, Experience Registry, Music, Feature Status, and Settings navigate.
 - Verify sidebar search filters page labels.
 - Verify RightShift hides/shows the window.
 - Verify Ctrl+K focuses search.
