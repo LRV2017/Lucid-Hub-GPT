@@ -7,7 +7,7 @@ local Debris = game:GetService("Debris")
 
 local Components = require(script.Parent.Components)
 local Theme = require(script.Parent.Parent.Core.Theme)
-local FeatureRegistry = require(script.Parent.Parent.Parent.Shared.FeatureRegistry)
+local FeatureRegistry = require(game:GetService("ReplicatedStorage"):WaitForChild("LucidHubShared"):WaitForChild("FeatureRegistry"))
 
 local App = {}
 App.__index = App
@@ -287,8 +287,10 @@ function App:_connect()
 
 	self.Janitor:Add(UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		if gameProcessed then return end
-		if input.KeyCode == Enum.KeyCode.RightShift then
+			if input.KeyCode == Enum.KeyCode.RightShift then
 			self.Window.Visible = not self.Window.Visible
+		elseif input.KeyCode == Enum.KeyCode.B and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)) then
+			self.Config:Set("ShowSidebar", not self.Config:Get("ShowSidebar"))
 		elseif input.KeyCode == Enum.KeyCode.K and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)) then
 			self.Window.Visible = true
 			self.Search:CaptureFocus()
@@ -331,8 +333,12 @@ function App:_toast(item)
 	message.Position = UDim2.fromOffset(0, 22)
 	message.Size = UDim2.new(1, 0, 0, 32)
 	message.TextYAlignment = Enum.TextYAlignment.Top
-	toast.BackgroundTransparency = 1
-	TweenService:Create(toast, TweenInfo.new(0.18), { BackgroundTransparency = 0.04 }):Play()
+	if self.Config:Get("LowEffects") or not self.Config:Get("Animations") then
+		toast.BackgroundTransparency = 0.04
+	else
+		toast.BackgroundTransparency = 1
+		TweenService:Create(toast, TweenInfo.new(0.18), { BackgroundTransparency = 0.04 }):Play()
+	end
 	Debris:AddItem(toast, 4.2)
 end
 
@@ -471,7 +477,8 @@ function App:_pageVisuals(parent)
 	local copy = self:_label(crosshair, "A small local screen reticle for camera alignment and UI testing.", 11, Theme.Muted)
 	copy.Position = UDim2.fromOffset(0, 28)
 	copy.Size = UDim2.new(1, -110, 0, 42)
-	local toggle = self:_button(crosshair, self._crosshairEnabled and "Disable" or "Enable", function()
+	local toggle
+	toggle = self:_button(crosshair, self._crosshairEnabled and "Disable" or "Enable", function()
 		self._crosshairEnabled = not self._crosshairEnabled
 		self.Crosshair.Visible = self._crosshairEnabled
 		toggle.Text = self._crosshairEnabled and "Disable" or "Enable"
@@ -655,7 +662,8 @@ function App:_pagePurchase(parent)
 
 	local types = { "GamePass", "DeveloperProduct", "Asset", "Bundle", "Subscription" }
 	local selectedType = 1
-	local typeButton = self:_button(panel, "Type: " .. types[selectedType] .. "  ▾", function()
+	local typeButton
+	typeButton = self:_button(panel, "Type: " .. types[selectedType] .. "  ▾", function()
 		selectedType = selectedType % #types + 1
 		typeButton.Text = "Type: " .. types[selectedType] .. "  ▾"
 	end)
