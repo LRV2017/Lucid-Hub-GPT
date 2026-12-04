@@ -45,6 +45,7 @@ function App.new(services)
 	self:_build()
 	self:_renderPage("Home")
 	self:_connect()
+	self:_showIntro()
 	return self
 end
 
@@ -95,13 +96,14 @@ function App:_build()
 		Name = "Window",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(860 * scale, 590 * scale),
+		Size = UDim2.fromOffset(860, 590),
 		BackgroundColor3 = Theme.Background,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 	}, self.Gui)
 	Components.Corner(self.Window, 16)
 	Components.Stroke(self.Window, self:_accent(), 0.28)
+	self.WindowScale = Components.Create("UIScale", { Scale = scale }, self.Window)
 	Components.Create("UISizeConstraint", {
 		MinSize = Vector2.new(600, 420),
 		MaxSize = Vector2.new(1100, 780),
@@ -130,9 +132,15 @@ function App:_build()
 	Components.Corner(brandMark, 7)
 	self:_label(brandMark, "L", 15, Theme.Background, Enum.Font.GothamBlack).Size = UDim2.fromScale(1, 1)
 
-	self:_label(self.Topbar, "lucid", 17, Theme.Text, Enum.Font.GothamBold).Position = UDim2.fromOffset(49, 9)
-	self:_label(self.Topbar, "HUB  /  1.0", 9, Theme.Muted, Enum.Font.GothamMedium).Position = UDim2.fromOffset(95, 15)
-	self:_label(self.Topbar, "STUDIO TOOLKIT", 9, Theme.Muted, Enum.Font.GothamMedium).Position = UDim2.fromOffset(173, 17)
+	local wordmark = self:_label(self.Topbar, "lucid", 17, Theme.Text, Enum.Font.GothamBold)
+	wordmark.Position = UDim2.fromOffset(49, 9)
+	wordmark.Size = UDim2.fromOffset(44, 30)
+	local version = self:_label(self.Topbar, "HUB  /  1.0", 9, Theme.Muted, Enum.Font.GothamMedium)
+	version.Position = UDim2.fromOffset(95, 15)
+	version.Size = UDim2.fromOffset(70, 20)
+	local scope = self:_label(self.Topbar, "STUDIO TOOLKIT", 9, Theme.Muted, Enum.Font.GothamMedium)
+	scope.Position = UDim2.fromOffset(173, 17)
+	scope.Size = UDim2.fromOffset(110, 18)
 
 	self.Search = Components.Input(self.Topbar, "Search pages…")
 	self.Search.Position = UDim2.new(1, -206, 0, 13)
@@ -142,7 +150,7 @@ function App:_build()
 		self._minimized = not self._minimized
 		self.Body.Visible = not self._minimized
 		self.MinimizeButton.Text = self._minimized and "+" or "—"
-		self.Window.Size = self._minimized and UDim2.fromOffset(860 * scale, 54) or UDim2.fromOffset(860 * scale, 590 * scale)
+		self.Window.Size = self._minimized and UDim2.fromOffset(860, 54) or UDim2.fromOffset(860, 590)
 	end)
 	self.MinimizeButton.Position = UDim2.new(1, -48, 0, 13)
 	self.MinimizeButton.Size = UDim2.fromOffset(30, 28)
@@ -247,8 +255,7 @@ function App:_connect()
 	self.Janitor:Add(self.Config.Changed:Connect(function(key)
 		if key == "Scale" then
 			if not self._minimized then
-				local scale = self.Config:Get("Scale")
-				self.Window.Size = UDim2.fromOffset(860 * scale, 590 * scale)
+				self.WindowScale.Scale = self.Config:Get("Scale")
 			end
 		elseif key == "ShowSidebar" then
 			self.Sidebar.Visible = self.Config:Get("ShowSidebar")
@@ -287,7 +294,7 @@ function App:_connect()
 
 	self.Janitor:Add(UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		if gameProcessed then return end
-			if input.KeyCode == Enum.KeyCode.RightShift then
+		if input.KeyCode.Name == self.Config:Get("ToggleKey") then
 			self.Window.Visible = not self.Window.Visible
 		elseif input.KeyCode == Enum.KeyCode.B and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)) then
 			self.Config:Set("ShowSidebar", not self.Config:Get("ShowSidebar"))
@@ -295,12 +302,57 @@ function App:_connect()
 			self.Window.Visible = true
 			self.Search:CaptureFocus()
 		elseif input.KeyCode == Enum.KeyCode.Escape then
-			if self.Search:IsFocused() then self.Search:ReleaseFocus() end
+			if self.Intro then
+				self.Intro:Destroy()
+				self.Intro = nil
+			elseif self.Search:IsFocused() then
+				self.Search:ReleaseFocus()
+			end
 		end
 	end))
 
 	self.Sidebar.Visible = self.Config:Get("ShowSidebar")
 	if not self.Config:Get("Notifications") then self.ToastLayer.Visible = false end
+end
+
+function App:_showIntro()
+	local overlay = Components.Create("Frame", {
+		Name = "IntroOverlay",
+		BackgroundColor3 = Theme.Background,
+		BorderSizePixel = 0,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 50,
+	}, self.Window)
+	self.Intro = overlay
+	local title = self:_label(overlay, "lucid", 28, Theme.Text, Enum.Font.GothamBlack)
+	title.AnchorPoint = Vector2.new(0.5, 0.5)
+	title.Position = UDim2.fromScale(0.5, 0.47)
+	title.Size = UDim2.fromOffset(240, 42)
+	title.TextXAlignment = Enum.TextXAlignment.Center
+	title.ZIndex = 51
+	local subtitle = self:_label(overlay, "HUB 1.0  ·  DEVELOPMENT TOOLKIT", 9, self:_accent(), Enum.Font.GothamBold)
+	subtitle.AnchorPoint = Vector2.new(0.5, 0.5)
+	subtitle.Position = UDim2.fromScale(0.5, 0.55)
+	subtitle.Size = UDim2.fromOffset(260, 20)
+	subtitle.TextXAlignment = Enum.TextXAlignment.Center
+	subtitle.ZIndex = 51
+	if self.Config:Get("LowEffects") or not self.Config:Get("Animations") then
+		task.delay(0.25, function()
+			if overlay.Parent then overlay:Destroy(); self.Intro = nil end
+		end)
+	else
+		task.delay(0.55, function()
+			if not overlay.Parent then return end
+			local fade = TweenService:Create(overlay, TweenInfo.new(0.35), { BackgroundTransparency = 1 })
+			TweenService:Create(title, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+			TweenService:Create(subtitle, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+			fade:Play()
+			fade.Completed:Connect(function()
+				if overlay.Parent then overlay:Destroy() end
+				self.Intro = nil
+			end)
+		end)
+	end
 end
 
 function App:_filterNavigation(query)
