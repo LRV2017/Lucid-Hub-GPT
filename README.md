@@ -65,7 +65,13 @@ tests/
 
 ## Development
 
-The source is organized as Roblox Luau modules. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for integration details and [docs/FEATURE-MATRIX.md](docs/FEATURE-MATRIX.md) for tested/partial/unavailable status.
+Build the Studio project with Rojo from the repository root:
+
+```powershell
+rojo build -o LucidHub.rbxlx
+```
+
+Open the generated place in Roblox Studio, or serve the project with Rojo and connect it to a blank test place. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), and [docs/FEATURE-MATRIX.md](docs/FEATURE-MATRIX.md) before treating a module as release-ready.
 
 ## Safety and data handling
 
