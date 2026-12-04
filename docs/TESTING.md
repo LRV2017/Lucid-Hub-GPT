@@ -1,5 +1,16 @@
 # Testing checklist
 
+## Automated-in-Studio smoke test
+
+After importing the project, run this from the Studio client Command Bar:
+
+\`\`\`lua
+local tests = require(game:GetService("Players").LocalPlayer.PlayerScripts.LucidHub.Tests.SmokeTests)
+assert(tests())
+\`\`\`
+
+The smoke test checks configuration validation, Janitor cleanup, local purchase simulation, explicit remote logging, catalog search, session snapshot shape, and audio queue insertion. It does not play audio or contact Marketplace services.
+
 ## Import
 
 1. Install the Rojo toolchain.
