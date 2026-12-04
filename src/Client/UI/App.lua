@@ -184,8 +184,9 @@ function App:_build()
 	self.NavHeader.LayoutOrder = 0
 
 	for index, item in ipairs(NAV_ITEMS) do
+		local pageId = item.Id
 		local button = self:_button(self.Sidebar, item.Glyph .. "    " .. item.Label, function()
-			self:_renderPage(item.Id)
+			self:_renderPage(pageId)
 		end)
 		button.Name = "Nav_" .. item.Id
 		button.TextXAlignment = Enum.TextXAlignment.Left
@@ -479,6 +480,9 @@ function App:_pageHome(parent)
 		{ Text = "Purchase test lab", Page = "Purchase", Caption = "Local callback simulation" },
 	}
 	for index, action in ipairs(actions) do
+		local targetPage = action.Page
+		local actionText = action.Text
+		local actionCaption = action.Caption
 		local card = Components.Create("Frame", {
 			BackgroundColor3 = Theme.SurfaceRaised,
 			BorderSizePixel = 0,
@@ -486,10 +490,10 @@ function App:_pageHome(parent)
 			Size = UDim2.new(1 / 3, -7, 1, 0),
 		}, row)
 		Components.Corner(card, 9)
-		local button = self:_button(card, action.Text, function() self:_renderPage(action.Page) end)
+		local button = self:_button(card, actionText, function() self:_renderPage(targetPage) end)
 		button.Position = UDim2.fromOffset(7, 7)
 		button.Size = UDim2.new(1, -14, 0, 30)
-		local caption = self:_label(card, action.Caption, 9, Theme.Muted)
+		local caption = self:_label(card, actionCaption, 9, Theme.Muted)
 		caption.Position = UDim2.fromOffset(8, 43)
 		caption.Size = UDim2.new(1, -16, 0, 22)
 	end
@@ -602,8 +606,9 @@ function App:_pageExplorer(parent)
 	}, parent)
 	local rootNames = { "Workspace", "ReplicatedStorage", "Lighting", "SoundService", "StarterGui" }
 	for index, name in ipairs(rootNames) do
-		local rootButton = self:_button(roots, name, function()
-			self.SelectedInstance = game:GetService(name)
+		local rootName = name
+		local rootButton = self:_button(roots, rootName, function()
+			self.SelectedInstance = game:GetService(rootName)
 			self:_renderPage("Explorer")
 		end)
 		rootButton.Position = UDim2.new((index - 1) / #rootNames, 0, 0, 0)
@@ -632,8 +637,9 @@ function App:_pageExplorer(parent)
 		end
 		local children = self.Services.Explorer:GetChildren(current, query)
 		for index, child in ipairs(children) do
-			local childButton = self:_button(list, child.Name .. "   ·   " .. child.ClassName, function()
-				self.SelectedInstance = child
+			local selectedChild = child
+			local childButton = self:_button(list, selectedChild.Name .. "   ·   " .. selectedChild.ClassName, function()
+				self.SelectedInstance = selectedChild
 				self:_renderPage("Explorer")
 			end)
 			childButton.Size = UDim2.new(1, -4, 0, 30)
@@ -685,12 +691,13 @@ function App:_pageRemote(parent)
 	}, logPanel)
 	self:_vertical(list, 4)
 	for index, entry in ipairs(logs) do
-		local row = self:_button(list, entry.Direction .. "  ·  " .. entry.RemoteName .. "  ·  " .. tostring(#entry.Arguments) .. " args", function()
+		local loggedEntry = entry
+		local row = self:_button(list, loggedEntry.Direction .. "  ·  " .. loggedEntry.RemoteName .. "  ·  " .. tostring(#loggedEntry.Arguments) .. " args", function()
 			local args = {}
-			for argIndex, argument in ipairs(entry.Arguments) do
+			for argIndex, argument in ipairs(loggedEntry.Arguments) do
 				table.insert(args, tostring(argIndex) .. ". " .. argument.Type .. " = " .. argument.Value)
 			end
-			self:_notify(entry.RemoteClass .. " / " .. entry.RemoteName, table.concat(args, "   |   "), "Info")
+			self:_notify(loggedEntry.RemoteClass .. " / " .. loggedEntry.RemoteName, table.concat(args, "   |   "), "Info")
 		end)
 		row.Size = UDim2.new(1, -4, 0, 31)
 		row.LayoutOrder = index
@@ -836,8 +843,9 @@ function App:_pageGames(parent)
 			return
 		end
 		for index, entry in ipairs(entries) do
-			local row = self:_button(list, entry.Name .. "  ·  Place " .. tostring(entry.PlaceId), function()
-				self:_notify(entry.Name, entry.Status .. "  ·  Verified " .. tostring(entry.VerifiedOn), "Info")
+			local registeredEntry = entry
+			local row = self:_button(list, registeredEntry.Name .. "  ·  Place " .. tostring(registeredEntry.PlaceId), function()
+				self:_notify(registeredEntry.Name, registeredEntry.Status .. "  ·  Verified " .. tostring(registeredEntry.VerifiedOn), "Info")
 			end)
 			row.Size = UDim2.new(1, -4, 0, 32)
 			row.LayoutOrder = index
@@ -922,8 +930,10 @@ function App:_pageMusic(parent)
 	queuePanel.Size = UDim2.new(1, 0, 0, 166)
 	local queue, currentIndex = self.Services.Music:GetQueue()
 	for index, item in ipairs(queue) do
-		local row = self:_button(queuePanel, (index == currentIndex and "▶  " or "   ") .. item.Name .. "  ·  " .. tostring(item.Id), function()
-			self.Services.Music:Play(index)
+		local trackIndex = index
+		local track = item
+		local row = self:_button(queuePanel, (trackIndex == currentIndex and "▶  " or "   ") .. track.Name .. "  ·  " .. tostring(track.Id), function()
+			self.Services.Music:Play(trackIndex)
 			self:_renderPage("Music")
 		end)
 		row.Position = UDim2.fromOffset(0, 28 + (index - 1) * 28)
@@ -959,10 +969,11 @@ function App:_pageSettings(parent)
 	themePanel.Size = UDim2.new(1, 0, 0, 117)
 	local themes = { "Violet", "Cyan", "Rose", "Amber", "Emerald", "Ice", "Mono" }
 	for index, name in ipairs(themes) do
-		local button = self:_button(themePanel, name, function()
-			self.Config:Set("Theme", name)
-			self:_notify("Theme updated", name .. " accent is now active.", "Success")
-		end, Theme.GetAccent(name))
+		local themeName = name
+		local button = self:_button(themePanel, themeName, function()
+			self.Config:Set("Theme", themeName)
+			self:_notify("Theme updated", themeName .. " accent is now active.", "Success")
+		end, Theme.GetAccent(themeName))
 		local columns = 4
 		local col = (index - 1) % columns
 		local row = math.floor((index - 1) / columns)
