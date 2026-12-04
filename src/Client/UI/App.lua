@@ -8,6 +8,7 @@ local Debris = game:GetService("Debris")
 local Components = require(script.Parent.Components)
 local Theme = require(script.Parent.Parent.Core.Theme)
 local FeatureRegistry = require(game:GetService("ReplicatedStorage"):WaitForChild("LucidHubShared"):WaitForChild("FeatureRegistry"))
+local GameRegistry = require(script.Parent.Parent.Modules.GameRegistry)
 
 local App = {}
 App.__index = App
@@ -20,6 +21,7 @@ local NAV_ITEMS = {
 	{ Id = "Remote", Label = "Remote Monitor", Glyph = "⌁" },
 	{ Id = "Purchase", Label = "Purchase Lab", Glyph = "◇" },
 	{ Id = "Catalog", Label = "Catalog", Glyph = "▤" },
+	{ Id = "Games", Label = "Experience Registry", Glyph = "▣" },
 	{ Id = "Music", Label = "Music", Glyph = "♫" },
 	{ Id = "Features", Label = "Feature Status", Glyph = "☷" },
 	{ Id = "Settings", Label = "Settings", Glyph = "⚙" },
@@ -434,6 +436,7 @@ function App:_renderPage(pageName)
 		Remote = self._pageRemote,
 		Purchase = self._pagePurchase,
 		Catalog = self._pageCatalog,
+		Games = self._pageGames,
 		Music = self._pageMusic,
 		Features = self._pageFeatures,
 		Settings = self._pageSettings,
@@ -780,6 +783,72 @@ function App:_pageCatalog(parent)
 	end
 	search:GetPropertyChangedSignal("Text"):Connect(update)
 	update()
+end
+
+function App:_pageGames(parent)
+	self:_heading(parent, "Experience registry", "Verified experience metadata, without empty per-game exploit pages.")
+	local snapshot = self.Services.Session:GetSnapshot()
+	local currentEntry = nil
+	for _, entry in ipairs(GameRegistry.GetAll()) do
+		if entry.PlaceId == snapshot.PlaceId then
+			currentEntry = entry
+			break
+		end
+	end
+
+	local current = self:_panel(parent, "CURRENT EXPERIENCE")
+	current.Size = UDim2.new(1, 0, 0, 112)
+	local currentName = currentEntry and currentEntry.Name or "Unregistered experience"
+	local name = self:_label(current, currentName, 14, Theme.Text, Enum.Font.GothamSemibold)
+	name.Position = UDim2.fromOffset(0, 29)
+	name.Size = UDim2.new(1, 0, 0, 24)
+	local meta = self:_label(current, "Place ID  " .. tostring(snapshot.PlaceId) .. "    ·    Players  " .. tostring(snapshot.PlayerCount) .. "/" .. tostring(snapshot.MaxPlayers), 10, Theme.Muted)
+	meta.Position = UDim2.fromOffset(0, 57)
+	meta.Size = UDim2.new(1, 0, 0, 22)
+	local status = self:_label(current, currentEntry and currentEntry.Status or "No verified module or compatibility claim exists for this place.", 9, currentEntry and Theme.Success or Theme.Warning)
+	status.Position = UDim2.fromOffset(0, 82)
+	status.Size = UDim2.new(1, 0, 0, 18)
+
+	local catalog = self:_panel(parent, "VERIFIED EXPERIENCE CATALOG")
+	catalog.Size = UDim2.new(1, 0, 0, 310)
+	local search = Components.Input(catalog, "Search game name or Place ID…")
+	search.Position = UDim2.fromOffset(0, 29)
+	search.Size = UDim2.new(1, 0, 0, 30)
+	local list = Components.Create("ScrollingFrame", {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(0, 68),
+		Size = UDim2.new(1, 0, 1, -74),
+		ScrollBarThickness = 3,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	}, catalog)
+	self:_vertical(list, 5)
+
+	local function populate(query)
+		for _, child in ipairs(list:GetChildren()) do
+			if not child:IsA("UIListLayout") then child:Destroy() end
+		end
+		local entries = GameRegistry.Search(query)
+		if #entries == 0 then
+			local empty = self:_label(list, "No verified experiences registered. Add only metadata you have checked in Modules/GameRegistry.lua.", 10, Theme.Muted)
+			empty.Size = UDim2.new(1, 0, 0, 42)
+			return
+		end
+		for index, entry in ipairs(entries) do
+			local row = self:_button(list, entry.Name .. "  ·  Place " .. tostring(entry.PlaceId), function()
+				self:_notify(entry.Name, entry.Status .. "  ·  Verified " .. tostring(entry.VerifiedOn), "Info")
+			end)
+			row.Size = UDim2.new(1, -4, 0, 32)
+			row.LayoutOrder = index
+			row.TextXAlignment = Enum.TextXAlignment.Left
+			Components.Padding(row, 9, 8, 0, 0)
+		end
+	end
+	populate("")
+	search:GetPropertyChangedSignal("Text"):Connect(function()
+		populate(search.Text)
+	end)
 end
 
 function App:_pageMusic(parent)
