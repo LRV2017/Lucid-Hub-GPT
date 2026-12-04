@@ -143,7 +143,7 @@ function App:_build()
 	scope.Size = UDim2.fromOffset(110, 18)
 
 	self.Search = Components.Input(self.Topbar, "Search pages…")
-	self.Search.Position = UDim2.new(1, -206, 0, 13)
+	self.Search.Position = UDim2.new(1, -250, 0, 13)
 	self.Search.Size = UDim2.fromOffset(150, 28)
 
 	self.MinimizeButton = self:_button(self.Topbar, "—", function()
@@ -152,7 +152,7 @@ function App:_build()
 		self.MinimizeButton.Text = self._minimized and "+" or "—"
 		self.Window.Size = self._minimized and UDim2.fromOffset(860, 54) or UDim2.fromOffset(860, 590)
 	end)
-	self.MinimizeButton.Position = UDim2.new(1, -48, 0, 13)
+	self.MinimizeButton.Position = UDim2.new(1, -82, 0, 13)
 	self.MinimizeButton.Size = UDim2.fromOffset(30, 28)
 	self.CloseButton = self:_button(self.Topbar, "×", function()
 		self.Window.Visible = false
