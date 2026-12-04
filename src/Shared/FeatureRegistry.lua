@@ -44,6 +44,13 @@ return {
 		Description = "Displays developer-supplied pass and product metadata; does not enumerate undocumented IDs.",
 	},
 	{
+		Id = "experience.registry",
+		Name = "Experience Registry",
+		Category = "Games",
+		Status = "Partial",
+		Description = "Searches explicitly verified PlaceId metadata; no game is marked supported without a checked integration.",
+	},
+	{
 		Id = "music.authorized",
 		Name = "Authorized Audio Player",
 		Category = "Media",
