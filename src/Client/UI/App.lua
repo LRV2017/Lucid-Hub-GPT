@@ -763,7 +763,7 @@ function App:_pageCatalog(parent)
 	self:_heading(parent, "Catalog manifest", "A searchable view of pass and product metadata supplied by the experience developer.")
 	local count = self.Services.Catalog:GetCount()
 	local panel = self:_panel(parent, "DEVELOPER CATALOG  ·  " .. tostring(count) .. " ITEMS")
-	panel.Size = UDim2.new(1, 0, 0, 190)
+	panel.Size = UDim2.new(1, 0, 0, 315)
 	local copy = self:_label(panel, "This page does not scan Roblox internals or guess product IDs. Add entries to CatalogManifest.lua for products belonging to your own experience; unsupported metadata is left blank.", 11, Theme.Muted)
 	copy.Position = UDim2.fromOffset(0, 29)
 	copy.Size = UDim2.new(1, 0, 0, 55)
@@ -771,21 +771,32 @@ function App:_pageCatalog(parent)
 	local search = Components.Input(panel, "Search name or ID…")
 	search.Position = UDim2.fromOffset(0, 91)
 	search.Size = UDim2.new(1, 0, 0, 30)
-	local results = Components.Create("Frame", {
+	local results = Components.Create("ScrollingFrame", {
 		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
 		Position = UDim2.fromOffset(0, 130),
-		Size = UDim2.new(1, 0, 0, 48),
+		Size = UDim2.new(1, 0, 1, -137),
+		ScrollBarThickness = 3,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 	}, panel)
+	self:_vertical(results, 4)
 	local function update()
-		for _, child in ipairs(results:GetChildren()) do child:Destroy() end
+		for _, child in ipairs(results:GetChildren()) do
+			if not child:IsA("UIListLayout") then child:Destroy() end
+		end
 		local items = self.Services.Catalog:Search(search.Text, "All", true)
 		if #items == 0 then
 			local empty = self:_label(results, "No matching manifest items. Add your own verified entries to CatalogManifest.lua.", 10, Theme.Muted)
-			empty.Size = UDim2.new(1, 0, 0, 40)
-		else
-			local first = items[1]
-			local line = self:_label(results, first.Name .. "  ·  " .. first.Type .. "  ·  ID " .. tostring(first.Id), 11, Theme.Text)
-			line.Size = UDim2.new(1, 0, 0, 25)
+			empty.Size = UDim2.new(1, 0, 0, 38)
+			return
+		end
+		for index, item in ipairs(items) do
+			local price = item.Price and ("R$ " .. tostring(item.Price)) or "Price unavailable"
+			local offSale = item.OffSale and "  ·  Off sale" or ""
+			local line = self:_label(results, item.Name .. "  ·  " .. item.Type .. "  ·  ID " .. tostring(item.Id) .. "  ·  " .. price .. offSale, 10, Theme.Text)
+			line.Size = UDim2.new(1, -6, 0, 26)
+			line.LayoutOrder = index
 		end
 	end
 	search:GetPropertyChangedSignal("Text"):Connect(update)
@@ -929,21 +940,30 @@ function App:_pageMusic(parent)
 	local queuePanel = self:_panel(parent, "QUEUE")
 	queuePanel.Size = UDim2.new(1, 0, 0, 166)
 	local queue, currentIndex = self.Services.Music:GetQueue()
+	local queueList = Components.Create("ScrollingFrame", {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(0, 28),
+		Size = UDim2.new(1, 0, 1, -34),
+		ScrollBarThickness = 3,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	}, queuePanel)
+	self:_vertical(queueList, 3)
 	for index, item in ipairs(queue) do
 		local trackIndex = index
 		local track = item
-		local row = self:_button(queuePanel, (trackIndex == currentIndex and "▶  " or "   ") .. track.Name .. "  ·  " .. tostring(track.Id), function()
+		local row = self:_button(queueList, (trackIndex == currentIndex and "▶  " or "   ") .. track.Name .. "  ·  " .. tostring(track.Id), function()
 			self.Services.Music:Play(trackIndex)
 			self:_renderPage("Music")
 		end)
-		row.Position = UDim2.fromOffset(0, 28 + (index - 1) * 28)
-		row.Size = UDim2.new(1, 0, 0, 25)
+		row.Size = UDim2.new(1, -4, 0, 25)
+		row.LayoutOrder = trackIndex
 		row.TextXAlignment = Enum.TextXAlignment.Left
 		Components.Padding(row, 8, 5, 0, 0)
 	end
 	if #queue == 0 then
-		local empty = self:_label(queuePanel, "Your queue is empty.", 10, Theme.Muted)
-		empty.Position = UDim2.fromOffset(0, 34)
+		local empty = self:_label(queueList, "Your queue is empty.", 10, Theme.Muted)
 		empty.Size = UDim2.new(1, 0, 0, 22)
 	end
 end
@@ -1037,21 +1057,40 @@ function App:_pageSettings(parent)
 		Components.Padding(button, 9, 8, 0, 0)
 	end
 
-	local exportPanel = self:_panel(parent, "CONFIGURATION EXPORT")
-	exportPanel.Size = UDim2.new(1, 0, 0, 100)
-	local copy = self:_label(exportPanel, "Configuration can be exported as JSON for manual storage. Import/export does not access the filesystem.", 10, Theme.Muted)
-	copy.Position = UDim2.fromOffset(0, 29)
-	copy.Size = UDim2.new(1, 0, 0, 25)
+	local exportPanel = self:_panel(parent, "CONFIGURATION IMPORT / EXPORT")
+	exportPanel.Size = UDim2.new(1, 0, 0, 190)
+	local copy = self:_label(exportPanel, "Generate JSON, then copy it manually; paste JSON here to import. No filesystem access is used.", 10, Theme.Muted)
+	copy.Position = UDim2.fromOffset(0, 28)
+	copy.Size = UDim2.new(1, 0, 0, 22)
+	local exportInput = Components.Input(exportPanel, "Configuration JSON…")
+	exportInput.Position = UDim2.fromOffset(0, 54)
+	exportInput.Size = UDim2.new(1, 0, 0, 76)
+	exportInput.MultiLine = true
+	exportInput.TextWrapped = true
+	exportInput.TextYAlignment = Enum.TextYAlignment.Top
+	exportInput.TextXAlignment = Enum.TextXAlignment.Left
+	exportInput.TextSize = 9
 	local export = self:_button(exportPanel, "Generate JSON", function()
 		local encoded, err = self.Config:Export()
 		if encoded then
-			self:_notify("Configuration JSON", "Generated " .. tostring(#encoded) .. " characters. Retrieve it from Config:Export() in your LocalScript.", "Info")
+			exportInput.Text = encoded
+			self:_notify("Configuration generated", "The JSON is in the field and can be copied manually.", "Success")
 		else
 			self:_notify("Export failed", tostring(err), "Error")
 		end
 	end)
-	export.Position = UDim2.fromOffset(0, 62)
-	export.Size = UDim2.fromOffset(126, 27)
+	export.Position = UDim2.fromOffset(0, 143)
+	export.Size = UDim2.fromOffset(126, 28)
+	local import = self:_button(exportPanel, "Import JSON", function()
+		local ok, err = self.Config:Import(exportInput.Text)
+		if ok then
+			self:_notify("Configuration imported", "Validated preferences have been applied.", "Success")
+		else
+			self:_notify("Import failed", tostring(err), "Error")
+		end
+	end)
+	import.Position = UDim2.fromOffset(136, 143)
+	import.Size = UDim2.fromOffset(110, 28)
 end
 
 function App:Destroy()
