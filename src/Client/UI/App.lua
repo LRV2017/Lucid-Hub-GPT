@@ -835,6 +835,7 @@ function App:_pageMusic(parent)
 	local quieter = self:_button(playback, "−", function()
 		local volume = math.max(0, state.Volume - 0.1)
 		self.Services.Music:SetVolume(volume)
+		state.Volume = volume
 		volumeText.Text = "Volume: " .. tostring(math.floor(volume * 100)) .. "%"
 	end)
 	quieter.Position = UDim2.new(1, -84, 0, 99)
